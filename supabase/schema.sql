@@ -12,6 +12,7 @@ create table if not exists products (
   images text[] not null default '{}',
   sold boolean not null default false,
   sort_order integer not null default 0,
+  drop_number integer,
   created_at timestamptz not null default now()
 );
 
