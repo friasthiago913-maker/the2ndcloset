@@ -6,6 +6,7 @@
 <title>Admin — the 2nd closet</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/mascot.jpg" type="image/jpeg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="admin.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -16,8 +17,8 @@
 <header class="topbar">
   <div class="topbar__inner">
     <a href="index.html" class="logo">
-      <img class="logo__mascot" src="assets/mascot.jpg" alt="Mascota the 2nd closet">
-      <span>the 2nd closet<span class="logo__dot">.</span></span>
+      <img class="logo__mascot" src="assets/mascot.svg" alt="">
+      <span>the 2nd closet</span>
     </a>
     <div class="topbar__actions" style="margin-left:auto;">
       <a class="btn btn--ghost" href="index.html" style="padding:8px 16px;">Ver sitio</a>
@@ -81,8 +82,9 @@
               <option>7/10</option><option>6/10</option><option>5/10</option>
             </select>
           </label>
-          <label class="admin-checkbox"><input type="checkbox" id="fSold"> Vendido</label>
+          <label>Drop<input type="number" id="fDrop" min="1" step="1" placeholder="Ej: 7"></label>
         </div>
+        <label class="admin-checkbox"><input type="checkbox" id="fSold"> Vendido</label>
         <label>Detalles (medidas, observaciones)<textarea id="fDetails" rows="3" placeholder="68 cm de largo · 62 cm de ancho."></textarea></label>
         <label>Fotos<input type="file" id="fImages" accept="image/*" multiple></label>
         <div id="fImagePreview" class="admin-preview"></div>

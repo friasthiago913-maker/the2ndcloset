@@ -46,7 +46,8 @@ async function loadProducts(){
     condition: p.condition,
     details: p.details,
     images: p.images && p.images.length ? p.images : ["assets/mascot.jpg"],
-    sold: p.sold
+    sold: p.sold,
+    drop: p.drop_number
   }));
 }
 
@@ -59,30 +60,56 @@ function saveCart(){
   renderCartCount();
 }
 
+function cardHtml(p){
+  return `
+  <div class="card ${p.sold ? "card--sold" : ""}" data-id="${p.id}">
+    <button class="card__img-wrap" data-open="${p.id}" aria-label="Ver ${p.name}">
+      <img src="${p.images[0]}" alt="" loading="lazy">
+    </button>
+    <span class="card__name" data-open="${p.id}">${p.name}</span>
+    <span class="card__condition">Estado ${p.condition}</span>
+    <div class="card__row">
+      ${p.price > 0 ? `<span class="card__price">${fmt(p.price)}</span>` : ""}
+      ${p.sold ? '<span class="card__sold">Vendido</span>' : `<button class="card__add" data-add="${p.id}">Agregar</button>`}
+    </div>
+  </div>
+  `;
+}
+
+// Agrupa por drop, del más nuevo al más viejo. Las que no tienen drop van al final.
+function groupByDrop(items){
+  const groups = new Map();
+  items.forEach(p => {
+    const number = p.drop || 0;
+    if(!groups.has(number)) groups.set(number, []);
+    groups.get(number).push(p);
+  });
+  return [...groups].map(([number, items]) => ({ number, items })).sort((a, b) => b.number - a.number);
+}
+
 function renderGrid(){
-  const grid = $("#grid");
+  const list = $("#catalogList");
   const items = PRODUCTS.filter(p => activeFilter === "all" || p.category === activeFilter);
   if(items.length === 0){
-    grid.innerHTML = `<p class="grid__empty">Todavía no hay prendas en esta categoría.</p>`;
+    list.innerHTML = `<p class="grid__empty">Todavía no hay prendas en esta categoría.</p>`;
     return;
   }
-  grid.innerHTML = items.map((p, i) => `
-    <div class="card card--${i % 4} reveal" data-id="${p.id}">
-      <div class="card__img-wrap" data-open="${p.id}">
-        <img src="${p.images[0]}" alt="${p.name}" loading="lazy">
-        ${p.sold ? '<span class="card__badge card__badge--sold">Vendido</span>' : `<span class="card__badge">${p.condition}</span>`}
+  const drops = groupByDrop(items);
+  if(activeFilter !== "all" || drops.length < 2){
+    list.innerHTML = `<div class="grid">${items.map(cardHtml).join("")}</div>`;
+    return;
+  }
+  list.innerHTML = drops.map(d => {
+    const available = d.items.filter(p => !p.sold).length;
+    return `
+    <section class="drop">
+      <div class="drop__header">
+        <h3>${d.number ? `Drop ${d.number}` : "Otras prendas"}</h3>
+        <span>${available === 0 ? "Agotado" : available === 1 ? "1 disponible" : `${available} disponibles`}</span>
       </div>
-      <div class="card__body">
-        <span class="card__cat">${p.category}</span>
-        <span class="card__name" data-open="${p.id}">${p.name}</span>
-        <div class="card__row">
-          <span class="card__price">${p.price > 0 ? fmt(p.price) : ""}</span>
-          <button class="card__add" data-add="${p.id}" ${p.sold ? "disabled" : ""}>${p.sold ? "Vendido" : "Agregar"}</button>
-        </div>
-      </div>
-    </div>
-  `).join("");
-  observeReveals();
+      <div class="grid">${d.items.map(cardHtml).join("")}</div>
+    </section>`;
+  }).join("");
 }
 
 function openModal(id){
@@ -139,8 +166,8 @@ function renderCart(){
   if(cart.length === 0){
     wrap.innerHTML = `
       <div class="drawer__empty">
-        <img src="assets/mascot.jpg" alt="Mascota the 2nd closet">
-        <p class="drawer__empty-bubble">Todavía no agregaste nada... ¡dale una vuelta al catálogo!</p>
+        <img src="assets/mascot.svg" alt="">
+        <p>Todavía no agregaste nada. ¡Dale una vuelta al catálogo!</p>
       </div>`;
     $("#cartTotal").textContent = fmt(0);
     return;
@@ -203,8 +230,10 @@ async function checkoutMercadoPago(){
 function setFilter(filter){
   activeFilter = filter;
   $$(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === filter));
-  $$(".nav__link").forEach(a => a.classList.toggle("active", a.dataset.filter === filter));
   renderGrid();
+  // Los filtros quedan fijos arriba: si ya scrolleaste, volvé al principio de la lista.
+  const catalog = $("#catalogo");
+  if(catalog.getBoundingClientRect().top < 0) catalog.scrollIntoView();
 }
 
 document.addEventListener("click", e => {
@@ -231,14 +260,12 @@ document.addEventListener("click", e => {
   if(filterEl){
     e.preventDefault();
     setFilter(filterEl.dataset.filter);
-    $("#nav").classList.remove("open");
     return;
   }
 
   if(e.target.closest("#cartBtn")){ openCart(); return; }
   if(e.target.closest("#mpBtn")){ checkoutMercadoPago(); return; }
   if(e.target.closest("#waCheckoutBtn")){ checkoutWhatsapp(); return; }
-  if(e.target.closest("#burger")){ $("#nav").classList.toggle("open"); return; }
 });
 
 document.addEventListener("keydown", e => {
@@ -249,26 +276,8 @@ $("#waFloat").href = waLink("Hola! Vi el catálogo de the 2nd closet y quería c
 $("#footerWhatsapp").href = waLink("Hola! Vi el catálogo de the 2nd closet y quería consultar.");
 $("#year").textContent = new Date().getFullYear();
 
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting){
-      entry.target.classList.add("in-view");
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, {threshold: 0.15});
-
-function observeReveals(){
-  $$(".reveal:not(.in-view)").forEach(el => revealObserver.observe(el));
-}
-
-window.addEventListener("scroll", () => {
-  $("#topbar").classList.toggle("scrolled", window.scrollY > 10);
-});
-
 (async function init(){
   await loadProducts();
   renderGrid();
   renderCartCount();
-  observeReveals();
 })();

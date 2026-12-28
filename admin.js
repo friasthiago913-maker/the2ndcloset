@@ -75,7 +75,7 @@ if(!supabaseReady){
         <img src="${(p.images && p.images[0]) || "assets/mascot.jpg"}" alt="">
         <div class="admin-item__info">
           <div class="admin-item__name">${p.name}</div>
-          <div class="admin-item__meta">${p.category} · ${fmt(p.price)} · estado ${p.condition}${p.sold ? " · VENDIDO" : ""}</div>
+          <div class="admin-item__meta">${p.category} · ${fmt(p.price)} · estado ${p.condition}${p.drop_number ? ` · drop ${p.drop_number}` : ""}${p.sold ? " · VENDIDO" : ""}</div>
         </div>
         <div class="admin-item__actions">
           <button type="button" data-toggle-sold="${p.id}">${p.sold ? "Marcar disponible" : "Marcar vendido"}</button>
@@ -123,6 +123,7 @@ if(!supabaseReady){
     $("#fPrice").value = p.price;
     $("#fCondition").value = p.condition;
     $("#fSold").checked = p.sold;
+    $("#fDrop").value = p.drop_number || "";
     $("#fDetails").value = p.details || "";
     $("#cancelEditBtn").style.display = "inline-block";
     $("#saveBtn").textContent = "Guardar cambios";
@@ -218,6 +219,7 @@ if(!supabaseReady){
         condition: $("#fCondition").value,
         details: $("#fDetails").value.trim(),
         sold: $("#fSold").checked,
+        drop_number: Number($("#fDrop").value) || null,
         images
       };
       if(editingId){
