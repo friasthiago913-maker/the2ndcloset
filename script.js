@@ -76,7 +76,7 @@ function renderGrid(){
         <span class="card__cat">${p.category}</span>
         <span class="card__name" data-open="${p.id}">${p.name}</span>
         <div class="card__row">
-          <span class="card__price">${fmt(p.price)}</span>
+          <span class="card__price">${p.price > 0 ? fmt(p.price) : ""}</span>
           <button class="card__add" data-add="${p.id}" ${p.sold ? "disabled" : ""}>${p.sold ? "Vendido" : "Agregar"}</button>
         </div>
       </div>
@@ -102,10 +102,10 @@ function openModal(id){
       <h3 class="modal__name">${p.name}</h3>
       <span class="modal__condition">Estado ${p.condition}</span>
       <p class="modal__meta">${p.details || ""}</p>
-      <span class="modal__price">${fmt(p.price)}</span>
+      ${p.price > 0 ? `<span class="modal__price">${fmt(p.price)}</span>` : ""}
       <div class="modal__actions">
         <button class="btn btn--primary btn--block" data-add="${p.id}" ${p.sold ? "disabled" : ""}>${p.sold ? "Vendido" : "Agregar al pedido"}</button>
-        <a class="btn btn--outline btn--block" target="_blank" rel="noopener" href="${waLink(`Hola! Me interesa "${p.name}" (${fmt(p.price)}). ¿Sigue disponible?`)}">Consultar por WhatsApp</a>
+        <a class="btn btn--outline btn--block" target="_blank" rel="noopener" href="${waLink(`Hola! Me interesa "${p.name}"${p.price > 0 ? ` (${fmt(p.price)})` : ""}. ¿Sigue disponible?`)}">Consultar por WhatsApp</a>
       </div>
     </div>
   `;
