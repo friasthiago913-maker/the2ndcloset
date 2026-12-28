@@ -4,3 +4,4 @@ node_modules/
 *.log
 .env.local
 scripts/products-to-add.json
+fotos/
